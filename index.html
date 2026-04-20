@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedFocus | Kişisel Planlayıcı</title>
+    <style>
+        :root {
+            --bg-dark: #0a0e14;
+            --bg-card: #161b22;
+            --navy-blue: #0078d4;
+            --accent: #58a6ff;
+            --text-main: #c9d1d9;
+            --text-dim: #8b949e;
+            --border: #30363d;
+            --success: #238636;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            padding: 1.5rem 0;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 10px 24px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn.active {
+            background-color: var(--navy-blue);
+            color: white;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(0, 120, 212, 0.4);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1100px;
+            margin-bottom: 80px;
+        }
+
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        h2, h3 { color: var(--accent); margin-top: 0; }
+
+        /* Grid Sistemleri */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+
+        @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        /* Form Elemanları */
+        input, textarea {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 6px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+
+        input:focus, textarea:focus { border-color: var(--accent); outline: none; }
+
+        /* Tablo Stili */
+        .table-flow { width: 100%; border-collapse: collapse; }
+        .table-flow td { padding: 10px; border-bottom: 1px solid var(--border); }
+        .time-label { color: var(--accent); font-weight: bold; width: 80px; font-size: 0.85rem; }
+
+        /* Su & Alışkanlık Takibi */
+        .tracker-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+        .circle {
+            width: 32px; height: 32px;
+            border: 2px solid var(--navy-blue);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .circle.active { background: var(--navy-blue); box-shadow: 0 0 8px var(--accent); }
+
+        /* Kaydet Butonu */
+        .fab {
+            position: fixed; bottom: 25px; right: 25px;
+            background: var(--success); color: white;
+            padding: 15px 35px; border-radius: 50px;
+            border: none; cursor: pointer; font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            z-index: 1000; transition: transform 0.2s;
+        }
+        .fab:hover { transform: scale(1.05); background: #2ea043; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MedFocus Planner</h1>
+    <p style="color: var(--text-dim); margin: 0;">Performans, Sağlık ve Akademik Takip</p>
+</header>
+
+<nav>
+    <button class="nav-btn active" onclick="switchTab('daily')">GÜNLÜK</button>
+    <button class="nav-btn" onclick="switchTab('weekly')">HAFTALIK</button>
+    <button class="nav-btn" onclick="switchTab('monthly')">AYLIK</button>
+    <button class="nav-btn" onclick="switchTab('yearly')">YILLIK</button>
+</nav>
+
+<div class="container">
+    <div id="daily" class="section active">
+        <div class="grid-2">
+            <div class="card">
+                <h3>⏰ Saatlik Akış</h3>
+                <table class="table-flow" id="daily-hours">
+                    </table>
+            </div>
+
+            <div>
+                <div class="card">
+                    <h3>📚 Akademik & TUS</h3>
+                    <input type="text" id="daily-subject" placeholder="Bugünkü Çalışma Konusu (Örn: Kardiyoloji)">
+                    <div style="display: flex; gap:10px;">
+                        <input type="number" id="q-target" placeholder="Hedef Soru">
+                        <input type="number" id="q-solved" placeholder="Çözülen">
+                    </div>
+                    <div style="display: flex; gap:10px;">
+                        <input type="number" id="q-true" placeholder="Doğru" style="color: #3fb950;">
+                        <input type="number" id="q-false" placeholder="Yanlış" style="color: #f85149;">
+                    </div>
+                    <textarea id="daily-study-notes" placeholder="Staj notları veya vaka detayları..."></textarea>
+                </div>
+
+                <div class="card">
+                    <h3>🥗 Beslenme & Su</h3>
+                    <p>Su Takibi (Her daire 250ml)</p>
+                    <div class="tracker-row" id="water-tracker"></div>
+                    <textarea id="daily-meals" rows="3" placeholder="Öğünlerini buraya not et..."></textarea>
+                </div>
+
+                <div class="card">
+                    <h3>🏋️ Spor & Form</h3>
+                    <input type="text" id="workout-desc" placeholder="Antrenman Tipi (İtme, Çekme, Kardiyo...)">
+                    <div style="display: flex; gap:10px;">
+                        <input type="number" id="workout-time" placeholder="Süre (dk)">
+                        <input type="number" id="workout-rpe" placeholder="Zorluk (1-10)">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="weekly" class="section">
+        <div class="grid-3" id="weekly-grid">
+            </div>
+        <div class="card" style="margin-top: 20px;">
+            <h3>📊 Haftalık Değerlendirme</h3>
+            <textarea id="weekly-summary" rows="5" placeholder="Haftanın verimliliği ve gelecek hafta stratejisi..."></textarea>
+        </div>
+    </div>
+
+    <div id="monthly" class="section">
+        <div class="card">
+            <h3>📅 Aylık Odak & Alışkanlıklar</h3>
+            <textarea id="monthly-habits" rows="10" placeholder="Aylık hedeflerin ve takip etmek istediğin alışkanlıklar..."></textarea>
+        </div>
+        <div class="card">
+            <h3>🩺 Staj & Sınav Takvimi</h3>
+            <textarea id="monthly-exams" rows="5" placeholder="Önemli sınav tarihleri veya rotasyon değişiklikleri..."></textarea>
+        </div>
+    </div>
+
+    <div id="yearly" class="section">
+        <div class="card">
+            <h3>🚀 2026 Vizyonu</h3>
+            <textarea id="yearly-goals" rows="15" placeholder="Yıl sonuna kadar ulaşmak istediğin akademik ve kişisel hedefler..."></textarea>
+        </div>
+    </div>
+</div>
+
+<button class="fab" onclick="saveAll()">💾 TÜMÜNÜ KAYDET</button>
+
+<script>
+    // 1. Saatleri ve Haftalık Kartları Dinamik Oluştur
+    const hoursTable = document.getElementById('daily-hours');
+    for(let i=6; i<=23; i++){
+        hoursTable.innerHTML += `<tr><td class="time-label">${i}:00</td><td><input type="text" class="hour-input" id="hr-${i}"></td></tr>`;
+    }
+    hoursTable.innerHTML += `<tr><td class="time-label">00:00</td><td><input type="text" class="hour-input" id="hr-0"></td></tr>`;
+
+    const waterBox = document.getElementById('water-tracker');
+    for(let i=1; i<=12; i++){
+        waterBox.innerHTML += `<div class="circle" onclick="this.classList.toggle('active')" id="w-${i}">💧</div>`;
+    }
+
+    const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+    const weeklyGrid = document.getElementById('weekly-grid');
+    days.forEach(day => {
+        weeklyGrid.innerHTML += `<div class="card"><h3>${day}</h3><textarea id="week-${day}" rows="4" placeholder="Ana görevler..."></textarea></div>`;
+    });
+
+    // 2. Tab Değiştirme
+    function switchTab(tabId) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // 3. Verileri Kaydetme (JSON Formatında LocalStorage)
+    function saveAll() {
+        const state = {
+            daily: {
+                hours: {},
+                study: {
+                    subject: document.getElementById('daily-subject').value,
+                    target: document.getElementById('q-target').value,
+                    solved: document.getElementById('q-solved').value,
+                    true: document.getElementById('q-true').value,
+                    false: document.getElementById('q-false').value,
+                    notes: document.getElementById('daily-study-notes').value
+                },
+                nutrition: {
+                    meals: document.getElementById('daily-meals').value,
+                    water: []
+                },
+                workout: {
+                    desc: document.getElementById('workout-desc').value,
+                    time: document.getElementById('workout-time').value,
+                    rpe: document.getElementById('workout-rpe').value
+                }
+            },
+            weekly: { days: {}, summary: document.getElementById('weekly-summary').value },
+            monthly: { habits: document.getElementById('monthly-habits').value, exams: document.getElementById('monthly-exams').value },
+            yearly: { goals: document.getElementById('yearly-goals').value }
+        };
+
+        // Saatlik girişleri al
+        document.querySelectorAll('.hour-input').forEach(input => state.daily.hours[input.id] = input.value);
+        // Su takibini al
+        document.querySelectorAll('.circle.active').forEach(c => state.daily.nutrition.water.push(c.id));
+        // Haftalık günleri al
+        days.forEach(day => state.weekly.days[day] = document.getElementById(`week-${day}`).value);
+
+        localStorage.setItem('medPlannerData', JSON.stringify(state));
+        alert('Planlayıcı güncellendi ve kaydedildi!');
+    }
+
+    // 4. Verileri Geri Yükleme
+    function loadData() {
+        const saved = localStorage.getItem('medPlannerData');
+        if(!saved) return;
+        const data = JSON.parse(saved);
+
+        // Daily Restorasyonu
+        document.getElementById('daily-subject').value = data.daily.study.subject || '';
+        document.getElementById('q-target').value = data.daily.study.target || '';
+        document.getElementById('q-solved').value = data.daily.study.solved || '';
+        document.getElementById('q-true').value = data.daily.study.true || '';
+        document.getElementById('q-false').value = data.daily.study.false || '';
+        document.getElementById('daily-study-notes').value = data.daily.study.notes || '';
+        document.getElementById('daily-meals').value = data.daily.nutrition.meals || '';
+        document.getElementById('workout-desc').value = data.daily.workout.desc || '';
+        document.getElementById('workout-time').value = data.daily.workout.time || '';
+        document.getElementById('workout-rpe').value = data.daily.workout.rpe || '';
+
+        for(const id in data.daily.hours) {
+            if(document.getElementById(id)) document.getElementById(id).value = data.daily.hours[id];
+        }
+        data.daily.nutrition.water.forEach(id => document.getElementById(id).classList.add('active'));
+
+        // Weekly, Monthly, Yearly Restorasyonu
+        days.forEach(day => document.getElementById(`week-${day}`).value = data.weekly.days[day] || '');
+        document.getElementById('weekly-summary').value = data.weekly.summary || '';
+        document.getElementById('monthly-habits').value = data.monthly.habits || '';
+        document.getElementById('monthly-exams').value = data.monthly.exams || '';
+        document.getElementById('yearly-goals').value = data.yearly.goals || '';
+    }
+
+    window.onload = loadData;
+</script>
+</body>
+</html>
